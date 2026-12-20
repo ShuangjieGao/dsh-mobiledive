@@ -118,7 +118,7 @@ adb forward tcp:17853 tcp:17853
 | `args` | `["serve"]` | daemon 参数，通常追加 `--config <toml>` 与 `--device adb|scrcpy` |
 | `env` | `{}` | 传给 daemon 的环境变量 |
 | `cwd` | 空 | daemon 工作目录 |
-| `startupTimeoutMs` | `15000` | 自动启动等待 `/health` 的上限 |
+| `startupTimeoutMs` | `60000` | 自动启动等待 `/health` 的上限 |
 | `requestTimeoutMs` | `20000` | 普通请求超时 |
 | `decideTimeoutMs` | `30000` | Decision 请求超时 |
 | `loopStartTimeoutMs` | `15000` | 启动 loop 请求超时 |

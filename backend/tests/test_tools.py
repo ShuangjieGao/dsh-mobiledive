@@ -55,6 +55,7 @@ class ToolsTest(unittest.TestCase):
                          {"x1": 1, "y1": 2, "x2": 3, "y2": 4})
         self.assertEqual(parse_action("type_text", {"text": "你好", "reason": "r"}).args, {"text": "你好"})
         self.assertEqual(parse_action("press_key", {"key": "ENTER", "reason": "r"}).args, {"key": "enter"})
+        self.assertEqual(parse_action("press_key", {"key": "WAKE", "reason": "点亮屏幕"}).args, {"key": "wake"})
         self.assertEqual(parse_action("open_app", {"package": "com.android.calculator2", "reason": "r"}).args,
                          {"package": "com.android.calculator2"})
         self.assertEqual(parse_action("wait", {"seconds": 1.5, "reason": "r"}).args, {"seconds": 1.5})

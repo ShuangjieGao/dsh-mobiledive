@@ -216,7 +216,7 @@ reasoning_effort = "low"          # 可选 off/low/medium/high/max
 | `tap_element` | `element, reason` | 点击屏幕文字元素（仅 mock 后端内置元素；真实截图无 OCR 元素） |
 | `swipe` | `x1, y1, x2, y2, reason` | 滑动（scrcpy 后端默认 120ms） |
 | `type_text` | `text, reason` | 输入单行文字（ASCII 走 `input text`；中文/Unicode 走 ADBKeyboard 广播） |
-| `press_key` | `key, reason` | `back` / `home` / `recents` / `enter` / `del` |
+| `press_key` | `key, reason` | `back` / `home` / `recents` / `enter` / `del` / `wake` / `power` / `volume_up` / `volume_down` / `notification`（息屏用 `wake`） |
 | `open_app` | `package, reason` | 按包名启动应用（`monkey`） |
 | `wait` | `seconds, reason` | 等待（可被语音打断） |
 | `ask_user` | `question, reason` | 向用户提问（语音或终端） |

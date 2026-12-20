@@ -48,6 +48,7 @@ KEYCODES = {
     "volume_up": "KEYCODE_VOLUME_UP",
     "volume_down": "KEYCODE_VOLUME_DOWN",
     "power": "KEYCODE_POWER",
+    "wake": "KEYCODE_WAKEUP",
     "notification": "KEYCODE_NOTIFICATION",
 }
 
@@ -180,7 +181,10 @@ class ScrcpyStreamDevice(Device):
     name = "scrcpy"
     desc = "scrcpy 主屏流式采集 + 低延迟输入（不创建虚拟副屏）"
     supports_elements = False
-    supported_keys = ("back", "home", "recents", "enter", "del")
+    supported_keys = (
+        "back", "home", "recents", "enter", "del",
+        "wake", "power", "volume_up", "volume_down", "notification",
+    )
 
     def __init__(self, cfg: DeviceConfig):
         super().__init__()
@@ -197,6 +201,8 @@ class ScrcpyStreamDevice(Device):
         self._physical_size: tuple[int, int] | None = None
         self._scid = ""
         self._start_error: str | None = None
+        self._start_thread: threading.Thread | None = None
+        self._last_start_attempt = 0.0
 
     # -- lifecycle --------------------------------------------------------
     def _server_options(self) -> list[str]:
@@ -359,6 +365,55 @@ class ScrcpyStreamDevice(Device):
     def _ensure_started(self) -> None:
         if not self._started:
             self._start()
+
+    def _ensure_start_async(self) -> None:
+        """Start scrcpy in the background so /health never blocks on first frame."""
+        with self._lock:
+            if self._started:
+                return
+            if self._start_thread is not None and self._start_thread.is_alive():
+                return
+            if self._start_error and time.monotonic() - self._last_start_attempt < 2.0:
+                return
+            self._last_start_attempt = time.monotonic()
+            self._start_error = None
+
+            def runner() -> None:
+                try:
+                    self._start()
+                except Exception as exc:  # noqa: BLE001
+                    self._start_error = str(exc)
+
+            thread = threading.Thread(target=runner, name="scrcpy-start", daemon=True)
+            self._start_thread = thread
+            thread.start()
+
+    def warmup_async(self) -> None:
+        """Begin opening the screen stream without waiting for readiness."""
+        self._ensure_start_async()
+
+    def health_status(self) -> dict[str, Any]:
+        """Fast, non-blocking health snapshot for the HTTP control plane."""
+        if self._started:
+            if self._bus.error:
+                return {
+                    "ready": False,
+                    "backend": "scrcpy",
+                    "reason": f"帧流错误：{self._bus.error}",
+                }
+            w, h = self._frame_size or (0, 0)
+            return {"ready": True, "backend": "scrcpy", "width": w, "height": h, "activity": "", "reason": ""}
+        if not android_bridge_available():
+            return {
+                "ready": False,
+                "backend": "scrcpy",
+                "reason": "scrcpy 后端需要 arm64 Debian chroot（root + nsenter + Android app_process）",
+            }
+        if not shutil.which("ffmpeg"):
+            return {"ready": False, "backend": "scrcpy", "reason": "找不到 ffmpeg：scrcpy 后端需要 ffmpeg 解码视频流"}
+        self._ensure_start_async()
+        reason = self._start_error or "正在启动 scrcpy 屏幕流"
+        return {"ready": False, "backend": "scrcpy", "reason": reason}
 
     # -- coordinate mapping ----------------------------------------------
     def _get_physical_size(self) -> tuple[int, int]:

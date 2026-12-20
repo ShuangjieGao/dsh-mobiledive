@@ -21,6 +21,7 @@ KEYCODES = {
     "volume_up": "KEYCODE_VOLUME_UP",
     "volume_down": "KEYCODE_VOLUME_DOWN",
     "power": "KEYCODE_POWER",
+    "wake": "KEYCODE_WAKEUP",
     "notification": "KEYCODE_NOTIFICATION",
 }
 
@@ -29,7 +30,10 @@ class AdbDevice(Device):
     name = "adb"
     desc = "通过 adb 控制 Android 手机（USB 或无线调试）"
     supports_elements = False
-    supported_keys = ("back", "home", "recents", "enter", "del")
+    supported_keys = (
+        "back", "home", "recents", "enter", "del",
+        "wake", "power", "volume_up", "volume_down", "notification",
+    )
 
     def __init__(self, cfg: DeviceConfig):
         super().__init__()

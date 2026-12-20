@@ -10,7 +10,10 @@ from ..types import Action
 
 MAX_TEXT = 4096
 PACKAGE_RE = re.compile(r"^[A-Za-z]\w*(?:\.[A-Za-z]\w*)+$")
-KEYS = ("back", "enter", "del", "home", "recents")
+KEYS = (
+    "back", "enter", "del", "home", "recents",
+    "wake", "power", "volume_up", "volume_down", "notification",
+)
 
 ALIASES = {
     "click": "tap",
@@ -77,7 +80,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
     ),
     _tool(
         "press_key",
-        "在设备上按一个按键。部分设备只支持 back / enter / del。",
+        "在设备上按一个按键。息屏时用 wake 点亮屏幕（不要用 power，power 会切换开关屏）。部分设备只支持 back / enter / del / home / recents。",
         {"key": {"type": "string", "enum": list(KEYS)}, "reason": _REASON},
         ["key", "reason"],
     ),

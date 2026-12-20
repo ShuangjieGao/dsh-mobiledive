@@ -114,7 +114,8 @@ class MobilediveService:
     def health(self) -> dict[str, Any]:
         with self.lock:
             try:
-                status = self.device.status()
+                health_status = getattr(self.device, "health_status", None)
+                status = health_status() if callable(health_status) else self.device.status()
             except Exception as exc:  # noqa: BLE001
                 status = {"ready": False, "reason": str(exc)}
             stream = {}
@@ -621,6 +622,12 @@ def create_server(cfg: AppConfig, device, decision, host: str | None = None, por
 
 def serve(cfg: AppConfig, device, decision, host: str | None = None, port: int | None = None, token: str | None = None) -> int:
     server = create_server(cfg, device, decision, host=host, port=port, token=token)
+    warmup = getattr(device, "warmup_async", None)
+    if callable(warmup):
+        try:
+            warmup()
+        except Exception:
+            pass
     actual_host, actual_port = server.server_address[:2]
     print(json.dumps({
         "event": "listening",
