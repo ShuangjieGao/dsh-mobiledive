@@ -1,0 +1,97 @@
+.TH MOBILEDIVE 1 "2026-12-20" "mobiledive 0.2.0" "User Commands"
+.SH NAME
+mobiledive \- Skydive-style voice and screen real-time phone-operating agent
+.SH SYNOPSIS
+.B mobiledive
+.RI [ options ] " " command
+.br
+.B mobiledive run
+[\fB\-t\fR \fITASK\fR] [\fB\-\-device\fR \fIBACKEND\fR] [\fB\-\-voice\fR | \fB\-\-no\-voice\fR]
+[\fB\-\-model\fR \fIMODEL\fR] [\fB\-\-base\-url\fR \fIURL\fR] [\fB\-\-dry\-run\fR] [\fB\-\-yes\fR]
+.br
+.B mobiledive serve
+[\fB\-\-config\fR \fIFILE\fR] [\fB\-\-device\fR \fIBACKEND\fR] [\fB\-\-host\fR \fIHOST\fR] [\fB\-\-port\fR \fIPORT\fR]
+.br
+.B mobiledive decide
+[\fB\-\-question\fR \fITEXT\fR] [\fB\-\-choices\fR \fIJSON\fR] [\fB\-\-type\fR \fIchoice|noul|score\fR]
+.br
+.B mobiledive loop
+[\fB\-\-spec\fR \fIFILE\fR]
+.SH DESCRIPTION
+.B mobiledive
+observes a phone screen through a streaming device backend (scrcpy main
+display over the Android nsenter bridge; no virtual display is created),
+sends the latest frame and the current task to an OpenAI-compatible vision
+model with streaming tool calling, checks each proposed action against a
+rule-based safety policy, and executes the action on the phone.  The first
+complete streamed tool call is dispatched immediately, and six-clock
+latency is logged for every action.  It can run as a local CLI on arm64
+Debian (including a Debian chroot on Android), with optional speech input
+and spoken replies.
+.SH COMMANDS
+.TP
+.B run
+Run the agent.  With \fB\-t\fR it handles one task; without it, an interactive
+prompt (or voice input when enabled) is shown.
+.TP
+.B doctor
+Check the Python runtime, Pillow, ffmpeg, configuration, model settings,
+device backends (scrcpy / ADB / mock) and voice providers.
+.TP
+.B config init
+Write the default configuration template to
+.IR ~/.config/mobiledive/config.toml .
+.TP
+.B config show
+Print the effective configuration with the API key masked.
+.TP
+.B demo
+Run an offline demonstration on the built-in mock phone with a scripted brain.
+.SH FILES
+.TP
+.I ~/.config/mobiledive/config.toml
+Main configuration file (TOML; permissions 0600 recommended).
+.TP
+.I ~/.local/state/mobiledive/logs/
+JSONL run logs (one file per invocation).
+.TP
+.I /data/local/tmp/scrcpy-server-v4.1.jar
+Default scrcpy-server jar on the Android device for the \fBscrcpy\fR
+main-display streaming backend (configurable via \fBdevice.scrcpy_jar\fR).
+.SH ENVIRONMENT
+.TP
+.B MOBILEDIVE_CONFIG
+Path to an alternative configuration file.
+.TP
+.B MOBILEDIVE_API_KEY
+API key override (falls back to \fBOPENAI_API_KEY\fR or \fIbrain.api_key\fR).
+.TP
+.B MOBILEDIVE_BASE_URL, MOBILEDIVE_MODEL, MOBILEDIVE_PROVIDER
+Override the corresponding \fB[brain]\fR settings.
+.TP
+.B MOBILEDIVE_DEVICE
+Override the device backend (\fBauto\fR, \fBscrcpy\fR, \fBadb\fR, \fBmock\fR).
+.TP
+.B MOBILEDIVE_VOICE
+Set to \fB1\fR to enable voice mode.
+.TP
+.B MOBILEDIVE_MAX_STEPS
+Override the per-task step limit.
+.TP
+.B MOBILEDIVE_SCRCPY_JAR
+Override the device-side path of the scrcpy-server jar.
+.SH EXAMPLES
+.nf
+mobiledive demo
+mobiledive config init
+mobiledive doctor
+mobiledive run -t "打开计算器，计算 24×20"
+mobiledive run --voice --device scrcpy
+mobiledive run -t "打开设置看看电池电量" --dry-run --save-frames /tmp/frames
+.fi
+.SH SEE ALSO
+.BR adb (1)
+.PP
+Project documentation is installed in \fI/usr/share/doc/mobiledive/\fR.
+.SH AUTHOR
+mobiledive contributors.  Licensed under AGPL-3.0-only.

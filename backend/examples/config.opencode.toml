@@ -1,0 +1,59 @@
+# Mobiledive × OpenCode Go 示例配置
+# 复制到 ~/.config/mobiledive/config.toml，并用环境变量注入 OPENCODE_API_KEY：
+#   export MOBILEDIVE_API_KEY="你的 OpenCode Go API Key"
+# 不要把 API key 写进这个文件。
+
+[brain]
+provider = "openai"
+base_url = "https://opencode.ai/inference/go/openai/v1"
+api_key = ""
+model = "deepseek-v4.1-flash"
+stream = true
+timeout = 90.0
+max_tokens = 2048
+temperature = 0.2
+
+[brain.headers]
+# OpenCode Go 的 x-opencode-session 会自动生成；这里只标识客户端。
+User-Agent = "mobiledive/0.2.0"
+
+[brain.extra]
+reasoning_effort = "low"   # off / low / medium / high / max
+
+[device]
+backend = "auto"           # auto 优先 scrcpy 主屏流（不创建虚拟副屏）
+scrcpy_jar = "/data/local/tmp/scrcpy-server-v4.1.jar"
+scrcpy_version = "4.1"
+scrcpy_max_size = 1280
+
+[agent]
+post_action_delay = 0.08
+stream_dispatch = true
+hud = true
+wait_for_frame = true
+wait_frame_timeout = 1.2
+
+[safety]
+confirm_sensitive = false
+max_steps = 25
+
+[image]
+max_side = 1024
+jpeg_quality = 72
+
+[decision]
+# 快速 System One 决策模型（OpenCode Go SystemOne）
+enabled = true
+endpoint = "https://opencode.ai/inference/go/systemone/v1/systemone"
+api_key = ""
+model = "gemini-decision-2"
+timeout = 20.0
+max_retries = 2
+image_side = 720
+jpeg_quality = 70
+
+[server]
+# `mobiledive serve` 本地控制面（供 DSH 插件调用）
+host = "127.0.0.1"
+port = 17853
+token = ""

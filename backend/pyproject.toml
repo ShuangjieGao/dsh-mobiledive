@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mobiledive"
+version = "0.2.0"
+description = "Skydive-style voice + screen real-time phone-operating agent for arm64 Debian"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "AGPL-3.0-only" }
+authors = [{ name = "mobiledive contributors" }]
+keywords = ["android", "debian", "arm64", "scrcpy", "voice", "agent", "skydive"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# Pillow 用于缩放/压缩截图（减少模型请求体积）；不装也能运行，只是直接发送原 PNG。
+image = ["Pillow>=8"]
+
+[project.scripts]
+mobiledive = "mobiledive.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mobiledive*"]

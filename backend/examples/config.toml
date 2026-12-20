@@ -1,0 +1,84 @@
+# Mobiledive 示例配置（与 `mobiledive config init` 生成的模板一致，另附常见模型端点示例）
+# 复制到 ~/.config/mobiledive/config.toml 后按需修改：
+#   mkdir -p ~/.config/mobiledive && cp examples/config.toml ~/.config/mobiledive/config.toml && chmod 600 ~/.config/mobiledive/config.toml
+
+[brain]
+# provider: openai（任意 OpenAI 兼容的 /chat/completions 视觉+工具模型）或 mock
+provider = "openai"
+# 示例（三选一，取消注释并替换）：
+#   OpenAI:       base_url = "https://api.openai.com/v1"
+#   DeepSeek 等:  base_url = "https://<你的 OpenAI 兼容网关>/v1"
+#   本地模型:     base_url = "http://127.0.0.1:8000/v1"   # 本机地址可留空 api_key
+base_url = "https://api.openai.com/v1"
+# 也可以留空，改用环境变量 MOBILEDIVE_API_KEY 或 OPENAI_API_KEY
+api_key = ""
+# 需要支持图片输入 + 工具调用（function calling）的视觉模型
+model = "gpt-4o-mini"
+timeout = 60.0
+max_tokens = 1024
+temperature = 0.2
+# 可选：额外的 HTTP 请求头。OpenCode Go（opencode.ai）会自动补稳定的
+# x-opencode-session；也可用 [brain.headers] 表手动指定。
+# [brain.headers]
+# User-Agent = "mobiledive/0.2.0"
+stream = true
+
+# 额外透传给 /chat/completions 请求体的字段（可选），例如：
+# [brain.extra]
+# reasoning_effort = "low"
+
+[device]
+# backend: auto / scrcpy / adb / mock
+#   scrcpy: arm64 Debian chroot 内通过 nsenter + scrcpy-server 流式采集主屏（不创建虚拟副屏）
+#   adb:    通过 adb 控制一台 Android 手机（screencap 截图，兼容性兜底）
+#   mock:   虚拟屏幕，用于离线演示和测试
+backend = "auto"
+# scrcpy 4.1 主屏流式参数（scrcpy-server jar 需先 adb push 到设备该路径）
+scrcpy_jar = "/data/local/tmp/scrcpy-server-v4.1.jar"
+scrcpy_version = "4.1"
+scrcpy_max_size = 1280      # 0 = 原始分辨率；1280 可明显降低编码/解码与模型图像开销
+scrcpy_max_fps = 30
+scrcpy_bit_rate = 8000000
+scrcpy_swipe_ms = 120       # 滑动持续时间，越短输入延迟越低
+scrcpy_start_timeout = 15.0
+adb_bin = "adb"
+adb_serial = ""
+mock_size = "900x1600"
+
+[voice]
+enabled = false
+# stt: auto / openai / whisper_cpp / termux / none
+stt = "auto"
+# tts: auto / openai / espeak_ng / piper / termux / none
+tts = "auto"
+language = "zh"
+whisper_bin = "whisper-cli"
+whisper_model = ""
+stt_model = "whisper-1"
+tts_model = "tts-1"
+tts_voice = "alloy"
+espeak_voice = "cmn"
+piper_model = ""
+alsa_device = "default"
+speech_threshold = 450
+silence_seconds = 0.9
+barge_in = true
+
+[safety]
+confirm_sensitive = true
+dry_run = false
+max_steps = 25
+# 追加自定义敏感词正则，例如 extra_patterns = ["清空聊天记录", "退出账号"]
+extra_patterns = []
+
+[agent]
+post_action_delay = 0.08      # 动作后短暂停留；流式后端下越小越快
+max_history = 14
+save_frames = false
+log_enabled = true
+stream_dispatch = true        # 模型流式输出中，首个完整工具调用就立刻执行
+hud = true                    # 每步打印六段延迟 HUD 单行摘要
+
+[image]
+max_side = 1024
+jpeg_quality = 70

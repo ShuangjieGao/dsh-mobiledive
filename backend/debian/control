@@ -1,0 +1,32 @@
+Source: mobiledive
+Section: utils
+Priority: optional
+Maintainer: mobiledive contributors <mobiledive@localhost>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               pybuild-plugin-pyproject,
+               python3-all,
+               python3-setuptools
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: mobiledive
+Architecture: arm64
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3 (>= 3.9),
+         python3-pil
+Recommends: ffmpeg,
+            alsa-utils,
+            espeak-ng
+Suggests: android-tools-adb,
+          util-linux
+Description: Skydive-style voice and screen phone-operating agent
+ Mobiledive streams the phone's primary display through scrcpy-server (no
+ virtual display), asks an OpenAI-compatible vision model with streaming
+ tool calling for the next action, requires confirmation for sensitive
+ operations, and executes the action through the scrcpy stream backend
+ (Android nsenter bridge), ADB, or a built-in mock device.  It records
+ six-clock latency for every action and is tailored for arm64 Debian,
+ including Debian chroot environments on Android tablets such as the
+ Xiaomi Pad 5.

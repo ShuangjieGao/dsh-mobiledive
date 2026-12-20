@@ -1,0 +1,11 @@
+# dsh-mobiledive —— DSH bundle patch
+#
+# 把插件插入 DSH 的插件配置树。安装：
+#   dsh plugin --profile web add github:ShuangjieGao/dsh-mobiledive
+#   dsh plugin --profile web add link:/absolute/path/to/dsh-mobiledive
+#   dsh plugin --profile web add file:/absolute/path/to/dsh-mobiledive-0.1.0.tgz
+- insert:
+    - id: mobiledive
+      name: dsh-mobiledive
+      config:
+        baseUrl: http://127.0.0.1:17853

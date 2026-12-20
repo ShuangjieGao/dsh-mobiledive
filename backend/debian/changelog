@@ -1,0 +1,50 @@
+mobiledive (0.2.0) unstable; urgency=medium
+
+  * Add SystemOne decision model client (gemini-decision-2) with keep-alive
+    HTTPS, retries, 720px JPEG / crop support and choice/noul/score questions.
+  * Add local HTTP control plane (`mobiledive serve`, 127.0.0.1:17853) with
+    /health, /frame, /decide, /act and background fast choice loops, used by
+    the cross-platform dsh-mobiledive DSH plugin (Windows ADB + Android scrcpy).
+  * Add `mobiledive decide` and `mobiledive loop` CLI commands; choice loop
+    runs gemini-decision-2 without an instruction LLM in the inner loop.
+  * Optimize stream chain: FrameBus condition wait / wait_for_frame after
+    actions (no fixed sleep when scrcpy delivers a new frame), pooled HTTP.
+  * Add crop support to image preparation and 96 unit tests.
+
+ -- Mobiledive contributors <mobiledive@localhost>  Sun, 20 Dec 2026 20:00:00 +0800
+
+mobiledive (0.1.2) unstable; urgency=medium
+
+  * Add BrainConfig.headers and automatic OpenCode Go session routing:
+    requests to opencode.ai now send a stable x-opencode-session header.
+  * Verified end-to-end on the tablet with OpenCode Go
+    deepseek-v4.1-flash vision model playing the 1024 benchmark.
+
+ -- Mobiledive contributors <mobiledive@localhost>  Sun, 20 Dec 2026 12:00:00 +0800
+
+mobiledive (0.1.1) unstable; urgency=medium
+
+  * New scrcpy main-display streaming backend (arm64 Debian chroot via
+    nsenter + scrcpy-server, raw H.264 -> ffmpeg latest-frame cache).
+    No virtual/secondary display is created; the phoneuse backend is removed.
+  * Low-latency input via the Android nsenter bridge with configurable
+    swipe duration and frame-to-physical coordinate scaling.
+  * Six-clock latency measurement per action (frame age, capture, prepare,
+    inference, safety, dispatch, feedback) with JSONL logs and HUD line.
+  * Streaming dispatch: the first complete streamed tool call is yielded and
+    executed immediately without waiting for the rest of the stream.
+  * Default post-action delay reduced from 0.6s to 0.08s; version 0.1.1.
+  * Tolerate short reads from the unbuffered ffmpeg pipe when splitting PNG
+    frames; verified on Xiaomi Pad 5 Debian chroot (frame 1280x800, capture
+    ~5ms, tap 44-111ms, no leftover scrcpy-server process).
+
+ -- mobiledive contributors <mobiledive@localhost>  Sun, 20 Dec 2026 18:00:00 +0800
+
+mobiledive (0.1.0) unstable; urgency=medium
+
+  * Initial release: Skydive-style voice + screen real-time phone-operating
+    agent for arm64 Debian, with phone-use / ADB / mock device backends,
+    OpenAI-compatible vision + tool-calling brain, voice session with
+    barge-in, rule-based sensitive-action confirmation, and JSONL logs.
+
+ -- mobiledive contributors <mobiledive@localhost>  Sun, 20 Dec 2026 12:00:00 +0800
