@@ -8,7 +8,7 @@ Mobiledive 是一个 **Skydive 式手机操作 Agent**：默认在 **arm64 Debia
 > - **Decision-2 快链路**：新增 `SystemOneClient`，直接调用 OpenCode Go 的 `/inference/go/systemone/v1/systemone`，默认模型 `gemini-decision-2`；支持 `choice / noul / score` 单题决策、HTTP/HTTPS keep-alive 复用、408/409/425/429/5xx 重试，以及 0-1000 归一化 `crop` 裁剪和 JPEG 缩放。
 > - **去掉了指令模型在快循环里的位置**：`mobiledive loop --spec <json>` / `run_fast_loop` 每步「取最新帧 → Decision-2 单题选择 → 固定动作映射 → 执行 → 等新帧」，不再每步回传整段对话。平板 30 步 1024 实测推理 p50 **1.52s**、整步 p50 **1.75s**（约 35 步/分钟，此前 `deepseek-v4.1-flash` 约 6.5s/7 步每分钟）。
 > - **跨平台本地控制面**：`mobiledive serve` 在 `127.0.0.1:17853` 提供 `/health`、`/frame`、`/decide`、`/act`、`/loop/*`，把设备差异留在后端（平板 `scrcpy`、PC `adb`、测试 `mock`）。
-> - **DSH 插件 `dsh-mobiledive`**：纯 Node ESM、零第三方依赖，注册 `mobiledive_status/screenshot/decide/act/loop` 5 个工具，同一份 `.tgz` 可安装在 Windows/Linux/macOS/Android 平板上的 DSH。详见仓库同级的 `dsh-mobiledive/README.md`。
+> - **DSH 插件 `dsh-mobiledive`**：纯 Node ESM、零第三方依赖，注册 `mobiledive_status/screenshot/decide/act/loop` 5 个工具，同一份 `.tgz` 可安装在 Windows/Linux/macOS/Android 平板上的 DSH。详见上级目录的 [插件 README](../README.md)。
 >
 > **0.1.2 变更重点**
 > - **接入 OpenCode Go 模型路由**：新增 `[brain].headers` 自定义请求头；请求 `opencode.ai` 时自动附带稳定的 `x-opencode-session`，可直接使用 `deepseek-v4.1-flash` 的视觉 + 工具调用 + 流式输出。

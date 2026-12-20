@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mobiledive"
 version = "0.2.0"
-description = "Skydive-style voice + screen real-time phone-operating agent for arm64 Debian"
+description = "Skydive-style fast phone-operating agent: scrcpy primary-display stream, ADB and mock backends, SystemOne Decision-2 fast loop"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "AGPL-3.0-only" }
