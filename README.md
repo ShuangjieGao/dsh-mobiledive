@@ -23,7 +23,7 @@
 | `mobiledive_status` | 查看服务、设备后端、屏幕尺寸、Decision 模型与密钥配置 |
 | `mobiledive_screenshot` | 取最新屏幕帧，返回 JPEG 图片附件（或无附件环境下的临时文件路径） |
 | `mobiledive_decide` | 把当前屏幕发给 `gemini-decision-2`（SystemOne），做 `choice` / `noul` / `score` 单题决策 |
-| `mobiledive_act` | 执行 `tap / swipe / type_text / press_key / open_app / wait / done`，默认走敏感操作确认 |
+| `mobiledive_act` | 执行 `tap / swipe / type_text / press_key / open_app / wait / done`，默认走敏感操作确认；动作完成后默认自动附带最新屏幕截图（`screenshot=false` 可关闭） |
 | `mobiledive_loop` | 启动 / 查询 / 停止后台 fast loop：每步截屏 → Decision → 固定动作映射 → 执行 → 等新帧 |
 
 ## 安装
@@ -122,7 +122,7 @@ adb forward tcp:17853 tcp:17853
 | `requestTimeoutMs` | `20000` | 普通请求超时 |
 | `decideTimeoutMs` | `30000` | Decision 请求超时 |
 | `loopStartTimeoutMs` | `15000` | 启动 loop 请求超时 |
-| `attachImages` | `true` | `mobiledive_screenshot` 是否通过 DSH 附件返回图片 |
+| `attachImages` | `true` | `mobiledive_screenshot` 与 `mobiledive_act` 的动作后截图是否通过 DSH 附件返回图片 |
 
 健康状态可通过本机诊断路由 `GET /api/mobiledive/status` 查看（仅接受 loopback 请求）。
 
