@@ -4,6 +4,18 @@
 
 仓库同时包含插件本体（仓库根目录，MIT）和 Python 后端 Mobiledive 0.2.0（`backend/`，AGPL-3.0-only）。
 
+## Mobiledive 是什么
+
+**Mobiledive 是一个让 AI 能直接操作真实 Android 手机 / 平板的“手机操作 Agent”后端。** 它不是把手机画面投到电脑上的投屏工具，而是一套“看屏幕 → 做判断 → 执行动作”的完整循环：
+
+1. **看**：通过 scrcpy 主屏流（平板 Debian chroot）或 ADB 截图（Windows/Linux/macOS）持续获取手机当前屏幕；
+2. **想**：把画面交给视觉模型，或交给 `gemini-decision-2`（SystemOne）快速判断下一步该点哪里、滑向哪里；
+3. **做**：执行点击、滑动、文本输入、按键、打开 App 等动作，并内置敏感操作确认、最大步数限制和每步延迟统计。
+
+它运行在本机或平板的 Debian 环境里，以本地 HTTP 服务（`mobiledive serve`，默认监听 `127.0.0.1:17853`）提供 `/frame`、`/decide`、`/act`、`/loop/*` 等接口。Mobiledive 本身不包含大模型，也不创建虚拟副屏；它负责“眼睛和手”，模型负责“大脑”。
+
+`dsh-mobiledive` 则是它的 DSH 插件：把 Mobiledive 的能力包装成 DSH 里的 5 个工具，让用户在 DSH 对话中可以直接说“看看手机现在是什么页面”“帮我点开设置里的某个开关”，由 DSH 调用 Mobiledive 完成看屏和操作。
+
 ## 注册的 DSH 工具
 
 | 工具 | 作用 |
